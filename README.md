@@ -25,7 +25,7 @@ This portfolio outlines my technical journey through four major hands-on labs, c
   * Enforced asymmetric cryptography via **Ed25519 SSH keys** and blocked password authentication.
   * Secured the network perimeter using **UFW** (restricted ports, default deny).
   * Implemented proactive defense with **Fail2ban** to auto-ban malicious IPs.
-* **[🔗 View Lab Documentation & Screenshots](./01-linux-hardening)**
+* **[🔗 View Lab Documentation & Screenshots](./01-linux-hardening-and-acl)**
 
 ### 🚧 Lab 02: Centralized Corporate Identity (Active Directory)
 * **Scenario:** Design and build the core local IT infrastructure for a growing company of 50+ employees.
