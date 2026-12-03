@@ -1,155 +1,684 @@
-# 🛡️ Lab 01 – Linux Hardening & Access Control
+# Lab 01 – Linux Hardening & Access Control
 
-An enterprise security baseline implementation on **Ubuntu Server 24.04 LTS**. This project simulates a corporate multi-user environment where distinct departments share a centralized Linux infrastructure while enforcing strict zero-trust boundary controls, granular filesystem segregation, and comprehensive security auditing.
+**Enterprise Security Baseline Implementation | Ubuntu Server 24.04 LTS**
 
----
-
-## 📌 01. Project Overview
-
-This deployment establishes a production-hardened Linux server architecture by implementing defense-in-depth methodologies. The lab focuses on minimizing attack surfaces, governing multi-tenant computational spaces, and auditing system state changes.
-
-### ⚖️ Core Security Principle: Least Privilege
-> **Every system identity, group, and process is restricted exclusively to the minimal computational resources and cryptographic privileges required to execute its explicit responsibilities.**
+![Ubuntu](https://img.shields.io/badge/OS-Ubuntu%20Server%2024.04-E95420?logo=ubuntu&logoColor=white)
+![Security](https://img.shields.io/badge/Focus-Infrastructure%20Security-blue)
+![SSH](https://img.shields.io/badge/SSH-Key%20Authentication-success)
+![Firewall](https://img.shields.io/badge/Firewall-UFW-orange)
+![Audit](https://img.shields.io/badge/Auditing-Auditd-purple)
 
 ---
 
-## 🎯 02. Project Objectives
+## 1. Project Overview
 
-| Security Domain | Operational Implementation |
-| :--- | :--- |
-| **SSH Cryptography** | Enforce asymmetric public-key handshakes and absolute administrative connection drops. |
-| **Network Protection** | Deploy stateful packet filtering via an implicit default-deny network firewall. |
-| **Intrusion Prevention** | Monitor live log structures to dynamically block brute-force vectors. |
-| **Patch Management** | Automate immediate mitigation of CVEs via headless security package patching. |
-| **Identity Governance** | Establish role-based user/group directory access mapping corporate topology. |
-| **Access Control** | Bypass static standard UNIX bits using granular POSIX Access Control Lists (ACLs). |
-| **Privilege Governance** | Restrict, decouple, and delegate specific sub-administrative operational entitlements. |
-| **Continuous Auditing** | Track kernel system calls and critical security events in a tamper-resistant daemon. |
+This project implements an enterprise security baseline on **Ubuntu Server 24.04 LTS**.
 
----
+The lab simulates a corporate multi-user environment where distinct departments share a centralized Linux infrastructure while enforcing strict security boundaries.
 
-## 🏗️ 03. Infrastructure & Technologies
+The primary objective is to secure the server through multiple layers of protection, including:
 
-### 💻 Virtualization & Hardware Allocation
-*   **Operating System:** Ubuntu Server 24.04 LTS
-*   **Hypervisor Compatibility:** VMware Workstation / Oracle VirtualBox
-*   **Compute:** 2 vCPUs
-*   **Memory:** 2 GB – 4 GB RAM
-*   **Storage:** 25 GB Virtual Disk Space
-*   **Networking:** NAT / Bridged Adapter mapping
+- SSH authentication hardening.
+- Network perimeter protection.
+- Automated brute-force attack prevention.
+- Centralized user and group management.
+- Granular filesystem permissions and POSIX ACLs.
+- Restricted administrative privileges.
+- Security event monitoring and auditing.
+- Automated security updates.
 
-### 🛠️ Core Security Stack
-*   **OpenSSH Engine:** Encapsulated remote session handling and access control.
-*   **Netfilter / UFW:** Stateful host-level kernel network traffic control.
-*   **Fail2ban Daemon:** Automated log analysis and real-time host interdiction.
-*   **Unattended-Upgrades:** Non-interactive autonomous security package management.
-*   **POSIX ACLs (`linux-apps/acl`):** Multi-entity modern permission mapping.
-*   **Sudo Engine:** Granular privilege escalation delegation.
-*   **Auditd Framework:** Kernel-level telemetry, tracking, and system compliance logging.
+This project follows a defense-in-depth approach, combining authentication controls, network security, access management and security monitoring.
 
----
+## 2. Lab Environment & Architecture
 
-## 👥 04. Corporate User Structure
+### Infrastructure Specifications
 
-The infrastructure organizes three separate corporate entities into isolated operational environments.
+| Component | Configuration |
+|---|---|
+| Operating System | Ubuntu Server 24.04 LTS |
+| Hostname | srv-linux-01 |
+| CPU | 2 vCPU |
+| RAM | 4 GB |
+| Storage | 25–40 GB |
+| Network | Virtual Machine Network |
+| Remote Administration | OpenSSH |
+| Firewall | UFW |
+| Intrusion Prevention | Fail2ban |
+| Access Management | Linux Users, Groups & ACLs |
+| Security Auditing | Auditd |
 
-### 🏢 Directory Architecture
-```text
-/srv/company/
-├── IT/       (it-admins exclusive write access)
-├── HR/       (hr-team exclusive write access)
-└── Finance/  (finance-team exclusive write access)
+### Corporate User Structure
+
+The environment simulates four corporate departments:
+
+| Department | User | Group |
+|---|---|---|
+| IT | alice | it |
+| Human Resources | bob | hr |
+| Finance | charlie | finance |
+| Operations | david | operations |
+
+Each department has a dedicated filesystem directory with restricted access.
+
+### Security Components
+
+| Security Layer | Technology | Purpose |
+|---|---|---|
+| Authentication | OpenSSH / Ed25519 | Key-based authentication |
+| Network Security | UFW | Incoming traffic restriction |
+| Intrusion Prevention | Fail2ban | Automated IP banning |
+| Patch Management | Unattended Upgrades | Automated security updates |
+| Identity Management | Linux Users & Groups | Departmental identities |
+| Access Control | POSIX Permissions / ACL | Filesystem segregation |
+| Privilege Management | Sudoers | Administrative restrictions |
+| Security Monitoring | Auditd | Security event logging |
+
+## 3. Security Objectives & Expected Results
+
+The following table defines the security validation scenarios for this project.
+
+| Target Mechanism | Operational Test | Expected Result |
+|---|---|---|
+| SSH Integrity | Remote root login attempt | Explicitly Denied |
+| Credential Lock | Password-based SSH authentication | Explicitly Denied |
+| Identity Proof | Authorized private key authentication | Successful Handshake |
+| Network Border | Firewall status verification | Active / Enforcing |
+| Dynamic Block | Repeated SSH authentication failures | Automated IP Drop |
+| IAM Isolation | Cross-department directory access | Permission Denied |
+| Sudo Restriction | Unauthorized privilege escalation | Operational Refusal |
+| Security Telemetry | Audit rule verification (`auditctl -l`) | Audit Rules Loaded |
+
+## 4. Implementation & Technical Configuration
+
+### 4.1 Initial Infrastructure Setup
+
+**Objective:** Deploy and prepare the Ubuntu Server environment.
+
+Implementation:
+
+- Install Ubuntu Server 24.04 LTS.
+- Configure the server hostname.
+- Create a dedicated administrative account.
+- Install and enable OpenSSH Server.
+- Update the operating system.
+
+Commands:
+
+```bash
+hostnamectl
+cat /etc/os-release
+ip -br a
+
+sudo apt update
+sudo apt full-upgrade -y
 ```
 
-### 👤 Identity Matrix
-*   **IT Administration**
-    *   *System Group:* `it-admins`
-    *   *Assigned Account:* `admin01`
-*   **Human Resources**
-    *   *System Group:* `hr-team`
-    *   *Assigned Account:* `hr01`
-*   **Finance Department**
-    *   *System Group:* `finance-team`
-    *   *Assigned Account:* `finance01`
+**Screenshot – Initial Infrastructure**
+
+![Initial Ubuntu Server Installation](./screenshots/01_base_ubuntu_install.png)
 
 ---
 
-## 🔐 05. Security Implementation Matrix
+### 4.2 SSH Hardening & Authentication Security
 
-The lab deployment executes systematically across nine specific phases:
+**Objective:** Enforce secure remote administration and eliminate password-based SSH authentication.
 
+Security controls:
 
-       ┌─────────────────────────────────────────────────────────────────────────┐
-       │  01. Initial Server Prep ──► 02. OpenSSH Hardening ──► 03. UFW Firewall │
-       └─────────────────────────────────────────────────────────────────────────┘
- 
-       ┌─────────────────────────────────────────────────────────────────────────┐
-       │  06. IAM Group Provision ◄── 05. Security Updates  ◄── 04. Fail2ban     │
-       └─────────────────────────────────────────────────────────────────────────┘
- 
-       ┌─────────────────────────────────────────────────────────────────────────┐
-       │  07. POSIX ACL Locking   ──► 08. Sudo Delegation  ──► 09. Auditd Logs   │
-       └─────────────────────────────────────────────────────────────────────────┘
+- Disable direct root login.
+- Disable password authentication.
+- Enable public key authentication.
+- Use Ed25519 SSH keys.
+- Restrict SSH access to authorized users.
 
----
+Configuration file:
 
-## 🧪 06. Security Validation Framework
+`/etc/ssh/sshd_config.d/99-hardening.conf`
 
-| Target Mechanism | Operational Vector | Expected Security Result |
-| :--- | :--- | :--- |
-| **SSH Integrity** | Remote root login attempt | **Explicitly Denied** |
-| **Credential Lock** | Password-based authentication handshake | **Explicitly Denied** |
-| **Identity Proof** | Authorized private key submission | **Successful Handshake** |
-| **Network Border** | Stateful packet monitoring check | **Active / Enforcing** |
-| **Dynamic Block** | Repetitive failure threshold breaches | **Automated IP Drop** |
-| **IAM Isolation** | Out-of-bounds cross-department navigation | **Permission Denied** |
-| **Sudo Restriction** | Non-authorized privilege escalation request | **Operational Refusal** |
-| **Telemetry State** | Live monitoring check (`auditctl -l`) | **Audit Rules Loaded** |
+```text
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+AllowUsers pauladmin
+```
 
----
+Validation:
 
-## 📸 07. Evidence & Screenshots Index
+```bash
+sudo sshd -t
 
+sudo sshd -T | grep -E \
+'permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|authenticationmethods|allowusers'
 
-1.  **Initial Infrastructure Setup:** `01_base_ubuntu_install.png`
-2.  **SSH Hardening Verification:** `02_ssh_hardened_config.png`
-3.  **Firewall Rules Status:** `03_ufw_status_verbose.png`
-4.  **Fail2ban Prison Status:** `04_fail2ban_jail_status.png`
-5.  **Autonomous Update Configuration:** `05_unattended_upgrades_log.png`
-6.  **Corporate User Matrix:** `06_user_group_id_matrix.png`
-7.  **POSIX Advanced Permissions:** `07_getfacl_directory_output.png`
-8.  **Sudoers Policy Enforcement:** `08_sudo_privilege_test.png`
-9.  **Auditd Security Telemetry:** `09_auditd_log_generation.png`
+sudo systemctl reload ssh
+```
 
----
+Expected results:
 
-## 🧠 08. Core Skills Demonstrated
+- Root remote login disabled.
+- Password authentication disabled.
+- Authorized SSH key authentication successful.
 
-*   Enterprise Linux Systems Engineering (Ubuntu Server 24.04 LTS Architecture)
-*   Asymmetric Cryptography Deployment & SSH Key Management
-*   Host-Level Network Architecture & Kernel Firewall Provisioning
-*   Proactive Threat Interdiction & Log Ingestion Engineering
-*   Role-Based Identity Governance & Access Management (RBAC)
-*   Advanced POSIX Access Control Matrix Design (`getfacl` / `setfacl`)
-*   Secure Privilege Separation Policies & System Call Event Tracking
+**Screenshot – SSH Hardening Verification**
+
+![SSH Hardened Configuration](./screenshots/02_ssh_hardened_config.png)
 
 ---
 
-## 🚀 09. Future Architectural Roadmap
+### 4.3 Network Perimeter Protection – UFW
 
-*   **Identity Federation:** Migration to centralized directory domains via Microsoft Active Directory or OpenLDAP.
-*   **Multi-Factor Handshakes:** Implementation of Pluggable Authentication Modules (PAM) for MFA via Google Authenticator.
-*   **Log Management:** Ingestion of infrastructure logs into a centralized SIEM instance (Wazuh / Elastic Stack).
-*   **Infrastructure-as-Code:** Packaging the configuration matrices into automated Ansible Playbooks.
-*   **Continuous Backups:** Automated point-in-time state backups via customized rsync cron scheduling.
+**Objective:** Reduce the attack surface by controlling incoming network traffic.
+
+Firewall policy:
+
+- Default incoming policy: DENY.
+- Default outgoing policy: ALLOW.
+- SSH access explicitly permitted.
+
+Implementation:
+
+```bash
+sudo apt install ufw -y
+
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+sudo ufw allow OpenSSH
+
+sudo ufw enable
+```
+
+Validation:
+
+```bash
+sudo ufw status verbose
+```
+
+Expected results:
+
+- UFW active.
+- Incoming connections denied by default.
+- SSH permitted for remote administration.
+
+**Screenshot – Firewall Rules Status**
+
+![UFW Firewall Status](./screenshots/03_ufw_status_verbose.png)
 
 ---
 
-## 📝 10. Conclusion
+### 4.4 Intrusion Prevention – Fail2ban
 
-This deployment successfully establishes a modern, multi-user Linux environment secure enough for real-world enterprise operations. By stripping down standard weaknesses and reinforcing every level of the OS, the system provides strong system compliance, absolute operational boundaries, and complete administrative transparency.
+**Objective:** Automatically detect and block repeated SSH authentication failures.
 
-***
+Fail2ban configuration:
 
-**Project Category:** Linux Systems Administration | Cybersecurity Engineering | Host-Level Hardening | Identity & Access Management (IAM)
-**Platform Baseline:** Ubuntu Server 24.04 LTS Productive Kernel
+File: `/etc/fail2ban/jail.local`
+
+```ini
+[DEFAULT]
+bantime = 10m
+findtime = 10m
+maxretry = 5
+backend = systemd
+
+[sshd]
+enabled = true
+port = ssh
+```
+
+Configuration parameters:
+
+| Parameter | Value | Description |
+|---|---|---|
+| bantime | 10m | IP ban duration |
+| findtime | 10m | Failure detection window |
+| maxretry | 5 | Maximum failed attempts |
+| backend | systemd | Authentication log source |
+
+Enable the service:
+
+```bash
+sudo systemctl enable --now fail2ban
+sudo systemctl restart fail2ban
+```
+
+Validation:
+
+```bash
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+```
+
+Expected results:
+
+- SSH jail enabled.
+- Authentication failures monitored.
+- Repeated failures trigger an IP ban.
+
+**Screenshot – Fail2ban SSH Jail Status**
+
+![Fail2ban Jail Status](./screenshots/04_fail2ban_jail_status.png)
+
+---
+
+### 4.5 Automated Security Updates
+
+**Objective:** Maintain system security through automated package updates.
+
+Implementation:
+
+```bash
+sudo apt install unattended-upgrades apt-listchanges -y
+
+sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+Configuration verification:
+
+```bash
+cat /etc/apt/apt.conf.d/20auto-upgrades
+```
+
+Expected configuration:
+
+```text
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+```
+
+Log verification:
+
+```bash
+sudo tail -n 50 \
+/var/log/unattended-upgrades/unattended-upgrades.log
+```
+
+Test execution:
+
+```bash
+sudo unattended-upgrade --dry-run --debug
+```
+
+Expected results:
+
+- Automatic package list updates enabled.
+- Automatic unattended upgrades enabled.
+- Security update activity available for inspection.
+
+**Screenshot – Unattended Upgrades Logs**
+
+![Unattended Upgrades](./screenshots/05_unattended_upgrades_log.png)
+
+---
+
+### 4.6 Corporate Identity – Users & Groups
+
+**Objective:** Implement a departmental identity structure using Linux local accounts and groups.
+
+Create departmental groups:
+
+```bash
+sudo groupadd it
+sudo groupadd hr
+sudo groupadd finance
+sudo groupadd operations
+```
+
+Create corporate users:
+
+```bash
+sudo useradd -m -s /bin/bash alice
+sudo useradd -m -s /bin/bash bob
+sudo useradd -m -s /bin/bash charlie
+sudo useradd -m -s /bin/bash david
+```
+
+Assign users to their respective departments:
+
+```bash
+sudo usermod -aG it alice
+sudo usermod -aG hr bob
+sudo usermod -aG finance charlie
+sudo usermod -aG operations david
+```
+
+Set user passwords:
+
+```bash
+sudo passwd alice
+sudo passwd bob
+sudo passwd charlie
+sudo passwd david
+```
+
+Identity verification:
+
+```bash
+id alice
+id bob
+id charlie
+id david
+```
+
+Expected results:
+
+Each user belongs to their corresponding departmental group.
+
+**Screenshot – Corporate User & Group Matrix**
+
+![User Group ID Matrix](./screenshots/06_user_group_id_matrix.png)
+
+---
+
+### 4.7 Filesystem Segregation – POSIX Permissions & ACLs
+
+**Objective:** Enforce departmental filesystem isolation and prevent unauthorized cross-department access.
+
+Create the corporate directory structure:
+
+```bash
+sudo mkdir -p /srv/company/{it,hr,finance,operations}
+```
+
+Assign departmental ownership:
+
+```bash
+sudo chown root:it /srv/company/it
+sudo chown root:hr /srv/company/hr
+sudo chown root:finance /srv/company/finance
+sudo chown root:operations /srv/company/operations
+```
+
+Apply restrictive permissions:
+
+```bash
+sudo chmod 2770 /srv/company/it
+sudo chmod 2770 /srv/company/hr
+sudo chmod 2770 /srv/company/finance
+sudo chmod 2770 /srv/company/operations
+```
+
+Configure default ACLs:
+
+```bash
+sudo setfacl -d -m g::rwx /srv/company/it
+sudo setfacl -d -m g::rwx /srv/company/hr
+sudo setfacl -d -m g::rwx /srv/company/finance
+sudo setfacl -d -m g::rwx /srv/company/operations
+```
+
+ACL verification:
+
+```bash
+getfacl /srv/company/it
+getfacl /srv/company/hr
+getfacl /srv/company/finance
+getfacl /srv/company/operations
+```
+
+Access control testing:
+
+Authorized access:
+
+```bash
+sudo -u alice touch /srv/company/it/alice-test.txt
+```
+
+Unauthorized access:
+
+```bash
+sudo -u alice touch /srv/company/finance/alice-test.txt
+```
+
+Expected results:
+
+- Department members can access their authorized directories.
+- Cross-department access is denied.
+- New files inherit the directory group through the setgid mechanism.
+
+**Screenshot – POSIX Advanced Permissions**
+
+![GETFACL Directory Output](./screenshots/07_getfacl_directory_output.png)
+
+---
+
+### 4.8 Privilege Management – Sudoers
+
+**Objective:** Prevent unauthorized privilege escalation by standard departmental users.
+
+Verify administrative privileges:
+
+```bash
+sudo -l
+```
+
+Check departmental user permissions:
+
+```bash
+sudo -l -U alice
+sudo -l -U bob
+sudo -l -U charlie
+sudo -l -U david
+```
+
+Test unauthorized privilege escalation:
+
+```bash
+sudo -u alice sudo whoami
+```
+
+Expected result:
+
+```text
+alice is not in the sudoers file.
+```
+
+Validate sudoers syntax:
+
+```bash
+sudo visudo -c
+```
+
+Expected result:
+
+```text
+/etc/sudoers: parsed OK
+```
+
+Security outcome:
+
+- Administrative privileges restricted to authorized accounts.
+- Standard departmental users cannot execute privileged commands.
+- Sudoers configuration syntax verified.
+
+**Screenshot – Sudo Privilege Enforcement**
+
+![Sudo Privilege Test](./screenshots/08_sudo_privilege_test.png)
+
+---
+
+### 4.9 Security Auditing & Telemetry – Auditd
+
+**Objective:** Monitor critical system configuration files and generate security audit events.
+
+Install audit tools:
+
+```bash
+sudo apt install auditd audispd-plugins -y
+
+sudo systemctl enable --now auditd
+```
+
+Create the audit rules file:
+
+`/etc/audit/rules.d/50-linux-hardening.rules`
+
+```text
+-w /etc/ssh/sshd_config -p wa -k ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k ssh_config
+-w /etc/sudoers -p wa -k sudo_config
+-w /etc/sudoers.d/ -p wa -k sudo_config
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+```
+
+Load audit rules:
+
+```bash
+sudo augenrules --load
+```
+
+Verify active rules:
+
+```bash
+sudo auditctl -l
+```
+
+Generate and inspect audit events:
+
+```bash
+sudo touch /etc/ssh/sshd_config.d/99-audit-test.conf
+
+sudo ausearch -k ssh_config
+```
+
+Remove the test file:
+
+```bash
+sudo rm /etc/ssh/sshd_config.d/99-audit-test.conf
+```
+
+Inspect audit logs:
+
+```bash
+sudo tail -n 50 /var/log/audit/audit.log
+```
+
+Expected results:
+
+- Auditd service active.
+- Security monitoring rules loaded.
+- Configuration file activity recorded.
+- Events searchable through audit keys.
+
+**Screenshot – Auditd Security Telemetry**
+
+![Auditd Log Generation](./screenshots/09_auditd_log_generation.png)
+
+---
+
+## 5. Security Validation Matrix
+
+The following matrix summarizes the expected outcomes of the security tests.
+
+| Security Control | Validation Method | Expected Outcome |
+|---|---|---|
+| SSH Root Login | Remote root login test | DENIED |
+| SSH Password Authentication | Password-only SSH attempt | DENIED |
+| SSH Public Key | Authorized key connection | SUCCESS |
+| UFW | `ufw status verbose` | ACTIVE |
+| Fail2ban | `fail2ban-client status sshd` | ACTIVE |
+| Automated Updates | Configuration and log inspection | ENABLED |
+| User Management | `id username` | VERIFIED |
+| Department Isolation | Cross-department access test | DENIED |
+| Sudo Restrictions | Unauthorized sudo test | DENIED |
+| Auditd | `auditctl -l` | RULES LOADED |
+
+*Note: These are expected outcomes. Actual test results and screenshots should be added after successful validation.*
+
+## 6. Repository Structure
+
+```text
+IT-labs/
+│
+├── README.md
+│
+├── 01-linux-hardening-and-ac/
+│   │
+│   ├── README.md
+│   │
+│   ├── screenshots/
+│   │   ├── 01_base_ubuntu_install.png
+│   │   ├── 02_ssh_hardened_config.png
+│   │   ├── 03_ufw_status_verbose.png
+│   │   ├── 04_fail2ban_jail_status.png
+│   │   ├── 05_unattended_upgrades_log.png
+│   │   ├── 06_user_group_id_matrix.png
+│   │   ├── 07_getfacl_directory_output.png
+│   │   ├── 08_sudo_privilege_test.png
+│   │   └── 09_auditd_log_generation.png
+│   │
+│   └── scripts/
+│
+└── _templates/
+```
+
+## 7. Key Skills Demonstrated
+
+This project demonstrates practical knowledge in:
+
+**Linux System Administration**
+- Ubuntu Server installation and configuration.
+- Linux service management with systemd.
+- Package management and security updates.
+- User and group administration.
+
+**Infrastructure Security**
+- SSH hardening and key-based authentication.
+- Firewall configuration and network access control.
+- Brute-force attack prevention.
+- Security baseline implementation.
+
+**Identity & Access Management**
+- Departmental identity structures.
+- Role-based filesystem access.
+- POSIX permissions and ACL management.
+- Least privilege and sudo restrictions.
+
+**Security Monitoring**
+- Auditd configuration.
+- Security event collection.
+- Log analysis and verification.
+- Security control validation.
+
+## 8. Lessons Learned
+
+This lab provided hands-on experience in implementing a layered Linux security baseline within a simulated corporate environment.
+
+Key takeaways:
+
+- Understanding the importance of securing remote administrative access.
+- Applying defense-in-depth principles to Linux infrastructure.
+- Implementing granular access control through users, groups and ACLs.
+- Enforcing least-privilege principles.
+- Automating intrusion prevention and security updates.
+- Monitoring critical configuration changes through system auditing.
+- Validating security controls through practical testing.
+
+The project also highlights the importance of documenting configurations and maintaining verifiable evidence of security enforcement.
+
+## 9. Project Status & Future Improvements
+
+**Current project scope:** Linux Hardening & Access Control.
+
+Future improvements may include:
+
+- Centralized authentication with LDAP or Active Directory.
+- Centralized log collection and SIEM integration.
+- Advanced audit rules and monitoring.
+- Automated security configuration using Ansible.
+- Automated compliance checks.
+- Infrastructure configuration backup and recovery.
+
+---
+
+**Author:** Paul-LORENZO-IT  
+**Platform:** Ubuntu Server 24.04 LTS  
+**Project:** Systems, Networks & IAM Learning Path  
+**Focus:** Linux Administration | Infrastructure Security | Identity & Access Management
+
+[← Back to IT-labs Portfolio](../README.md)
