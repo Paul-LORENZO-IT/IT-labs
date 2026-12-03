@@ -219,4 +219,411 @@ Expected results:
 Implementation:
 
 ```bash
-sudo apt install unattended-upgrades
+sudo apt install unattended-upgrades apt-listchanges -y
+
+sudo dpkg-reconfigure -plow unattended-upgrades
+```
+
+Configuration verification:
+
+```bash
+cat /etc/apt/apt.conf.d/20auto-upgrades
+```
+
+Expected configuration:
+
+```text
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+```
+
+Log verification:
+
+```bash
+sudo tail -n 50 \
+/var/log/unattended-upgrades/unattended-upgrades.log
+```
+
+Test execution:
+
+```bash
+sudo unattended-upgrade --dry-run --debug
+```
+
+Expected results:
+
+- Automatic package list updates enabled.
+- Automatic unattended upgrades enabled.
+- Security update activity available for inspection.
+
+**Screenshot – Unattended Upgrades Logs**
+
+![Unattended Upgrades](./screenshots/04_unattended_upgrades_log.png)
+
+---
+
+### 4.5 Corporate Identity – Users & Groups
+
+**Objective:** Implement a departmental identity structure using Linux local accounts and groups.
+
+Create departmental groups:
+
+```bash
+sudo groupadd it
+sudo groupadd hr
+sudo groupadd finance
+sudo groupadd operations
+```
+
+Create corporate users:
+
+```bash
+sudo useradd -m -s /bin/bash alice
+sudo useradd -m -s /bin/bash bob
+sudo useradd -m -s /bin/bash charlie
+sudo useradd -m -s /bin/bash david
+```
+
+Assign users to their respective departments:
+
+```bash
+sudo usermod -aG it alice
+sudo usermod -aG hr bob
+sudo usermod -aG finance charlie
+sudo usermod -aG operations david
+```
+
+Set user passwords:
+
+```bash
+sudo passwd alice
+sudo passwd bob
+sudo passwd charlie
+sudo passwd david
+```
+
+Identity verification:
+
+```bash
+id alice
+id bob
+id charlie
+id david
+```
+
+Expected results:
+
+Each user belongs to their corresponding departmental group.
+
+**Screenshot – Corporate User & Group Matrix**
+
+![User Group ID Matrix](./screenshots/05_user_group_id_matrix.png)
+
+---
+
+### 4.6 Filesystem Segregation – POSIX Permissions & ACLs
+
+**Objective:** Enforce departmental filesystem isolation and prevent unauthorized cross-department access.
+
+Create the corporate directory structure:
+
+```bash
+sudo mkdir -p /srv/company/{it,hr,finance,operations}
+```
+
+Assign departmental ownership:
+
+```bash
+sudo chown root:it /srv/company/it
+sudo chown root:hr /srv/company/hr
+sudo chown root:finance /srv/company/finance
+sudo chown root:operations /srv/company/operations
+```
+
+Apply restrictive permissions:
+
+```bash
+sudo chmod 2770 /srv/company/it
+sudo chmod 2770 /srv/company/hr
+sudo chmod 2770 /srv/company/finance
+sudo chmod 2770 /srv/company/operations
+```
+
+Configure default ACLs:
+
+```bash
+sudo setfacl -d -m g::rwx /srv/company/it
+sudo setfacl -d -m g::rwx /srv/company/hr
+sudo setfacl -d -m g::rwx /srv/company/finance
+sudo setfacl -d -m g::rwx /srv/company/operations
+```
+
+ACL verification:
+
+```bash
+getfacl /srv/company/it
+getfacl /srv/company/hr
+getfacl /srv/company/finance
+getfacl /srv/company/operations
+```
+
+Access control testing:
+
+Authorized access:
+
+```bash
+sudo -u alice touch /srv/company/it/alice-test.txt
+```
+
+Unauthorized access:
+
+```bash
+sudo -u alice touch /srv/company/finance/alice-test.txt
+```
+
+Expected results:
+
+- Department members can access their authorized directories.
+- Cross-department access is denied.
+- New files inherit the directory group through the setgid mechanism.
+
+**Screenshot – POSIX Advanced Permissions**
+
+![GETFACL Directory Output](./screenshots/06_getfacl_directory_output.png)
+
+---
+
+### 4.7 Privilege Management – Sudoers
+
+**Objective:** Prevent unauthorized privilege escalation by standard departmental users.
+
+Verify administrative privileges:
+
+```bash
+sudo -l
+```
+
+Check departmental user permissions:
+
+```bash
+sudo -l -U alice
+sudo -l -U bob
+sudo -l -U charlie
+sudo -l -U david
+```
+
+Test unauthorized privilege escalation:
+
+```bash
+sudo -u alice sudo whoami
+```
+
+Expected result:
+
+```text
+alice is not in the sudoers file.
+```
+
+Validate sudoers syntax:
+
+```bash
+sudo visudo -c
+```
+
+Expected result:
+
+```text
+/etc/sudoers: parsed OK
+```
+
+Security outcome:
+
+- Administrative privileges restricted to authorized accounts.
+- Standard departmental users cannot execute privileged commands.
+- Sudoers configuration syntax verified.
+
+**Screenshot – Sudo Privilege Enforcement**
+
+![Sudo Privilege Test](./screenshots/07_sudo_privilege_test.png)
+
+---
+
+### 4.8 Security Auditing & Telemetry – Auditd
+
+**Objective:** Monitor critical system configuration files and generate security audit events.
+
+Install audit tools:
+
+```bash
+sudo apt install auditd audispd-plugins -y
+
+sudo systemctl enable --now auditd
+```
+
+Create the audit rules file:
+
+`/etc/audit/rules.d/50-linux-hardening.rules`
+
+```text
+-w /etc/ssh/sshd_config -p wa -k ssh_config
+-w /etc/ssh/sshd_config.d/ -p wa -k ssh_config
+-w /etc/sudoers -p wa -k sudo_config
+-w /etc/sudoers.d/ -p wa -k sudo_config
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+```
+
+Load audit rules:
+
+```bash
+sudo augenrules --load
+```
+
+Verify active rules:
+
+```bash
+sudo auditctl -l
+```
+
+Generate and inspect audit events:
+
+```bash
+sudo touch /etc/ssh/sshd_config.d/99-audit-test.conf
+
+sudo ausearch -k ssh_config
+```
+
+Remove the test file:
+
+```bash
+sudo rm /etc/ssh/sshd_config.d/99-audit-test.conf
+```
+
+Inspect audit logs:
+
+```bash
+sudo tail -n 50 /var/log/audit/audit.log
+```
+
+Expected results:
+
+- Auditd service active.
+- Security monitoring rules loaded.
+- Configuration file activity recorded.
+- Events searchable through audit keys.
+
+**Screenshot – Auditd Security Telemetry**
+
+![Auditd Log Generation](./screenshots/08_auditd_log_generation.png)
+
+---
+
+## 5. Security Validation Matrix
+
+The following matrix summarizes the expected outcomes of the security tests.
+
+| Security Control | Validation Method | Expected Outcome |
+|---|---|---|
+| UFW | `ufw status verbose` | ACTIVE |
+| Fail2ban | `fail2ban-client status sshd` | ACTIVE |
+| Automated Updates | Configuration and log inspection | ENABLED |
+| User Management | `id username` | VERIFIED |
+| Department Isolation | Cross-department access test | DENIED |
+| Sudo Restrictions | Unauthorized sudo test | DENIED |
+| Auditd | `auditctl -l` | RULES LOADED |
+
+*Note: These are expected outcomes. Actual test results and screenshots should be added after successful validation.*
+
+## 6. Repository Structure
+
+```text
+IT-labs/
+│
+├── README.md
+│
+├── 01-linux-hardening-and-ac/
+│   │
+│   ├── README.md
+│   │
+│   ├── screenshots/
+│   │   ├── 01_base_ubuntu_install.png
+│   │   ├── 02_ufw_status_verbose.png
+│   │   ├── 03_fail2ban_jail_status.png
+│   │   ├── 04_unattended_upgrades_log.png
+│   │   ├── 05_user_group_id_matrix.png
+│   │   ├── 06_getfacl_directory_output.png
+│   │   ├── 07_sudo_privilege_test.png
+│   │   └── 08_auditd_log_generation.png
+│   │
+│   └── scripts/
+│
+└── _templates/
+```
+
+## 7. Key Skills Demonstrated
+
+This project demonstrates practical knowledge in:
+
+**Linux System Administration**
+- Ubuntu Server installation and configuration.
+- Linux service management with systemd.
+- Package management and security updates.
+- User and group administration.
+
+**Infrastructure Security**
+- Firewall configuration and network access control.
+- Brute-force attack prevention.
+- Infrastructure security baseline implementation.
+- Defense-in-depth principles.
+
+**Identity & Access Management**
+- Departmental identity structures.
+- Role-based filesystem access.
+- POSIX permissions and ACL management.
+- Least privilege and sudo restrictions.
+
+**Security Monitoring**
+- Auditd configuration.
+- Security event collection.
+- Log analysis and verification.
+- Security control validation.
+
+## 8. Lessons Learned
+
+This lab provided hands-on experience in implementing a layered Linux security baseline within a simulated corporate environment.
+
+Key takeaways:
+
+- Understanding the importance of network perimeter protection.
+- Applying defense-in-depth principles to Linux infrastructure.
+- Implementing granular access control through users, groups and ACLs.
+- Enforcing least-privilege principles.
+- Automating intrusion prevention and security updates.
+- Monitoring critical configuration changes through system auditing.
+- Validating security controls through practical testing.
+
+The project also highlights the importance of documenting configurations and maintaining verifiable evidence of security enforcement.
+
+## 9. Project Status & Future Improvements
+
+**Current project scope:** Linux Hardening & Access Control.
+
+Future improvements may include:
+
+- Centralized authentication with LDAP or Active Directory.
+- Centralized log collection and SIEM integration.
+- Advanced audit rules and monitoring.
+- Automated security configuration using Ansible.
+- Automated compliance checks.
+- Infrastructure configuration backup and recovery.
+
+---
+
+**Author:** Paul-LORENZO-IT  
+**Platform:** Ubuntu Server 24.04 LTS  
+**Project:** Systems, Networks & IAM Learning Path  
+**Focus:** Linux Administration | Infrastructure Security | Identity & Access Management
+
+[← Back to IT-labs Portfolio](../README.md)
