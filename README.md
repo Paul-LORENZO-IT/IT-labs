@@ -9,7 +9,7 @@ This portfolio outlines my technical journey through four major hands-on labs, c
 
 | # | Lab | Core Topic | Technologies & Tools | Status |
 | :-: | :--- | :--- | :--- | :-: |
-| **01** | **Linux Hardening & Local Access** | UFW firewall, system permissions, Fail2ban | Ubuntu Server | 🟢 Done |
+| **01** | **Linux Hardening & Local Access** | UFW firewall, system permissions, Fail2ban , Access Management | Ubuntu Server | 🟢 Done |
 | **02** | **Centralized Identity (On-Prem)** | Active Directory, GPO security policies, DNS, DHCP | Windows Server | 🚧 In Progress |
 | **03** | **Cloud IAM & Modern Auth** | Microsoft Entra ID, RBAC, Conditional Access, MFA | Entra ID / Azure | 📅 Planned |
 | **04** | **Governance & Automation** | JML Lifecycle (Joiner/Mover/Leaver), Least Privilege | PowerShell / Bash, AWS IAM | 📅 Planned |
