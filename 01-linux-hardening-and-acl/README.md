@@ -209,7 +209,7 @@ Expected results:
 **Screenshot – Fail2ban SSH Jail Status**
 
 ![Fail2ban Jail Status](./screenshots/03_fail2ban_jail_status.png)
-
+![Fail2Ban_Test](./screenshots/04_fail2ban_ban_test.png)
 ---
 
 ### 4.4 Automated Security Updates
