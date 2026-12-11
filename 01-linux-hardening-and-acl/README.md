@@ -112,7 +112,7 @@ sudo apt full-upgrade -y
 
 **Screenshot – Initial Infrastructure**
 
-![Initial Ubuntu Server Installation](./screenshots/01_base_ubuntu_install.png)
+![Initial Ubuntu Server Installation](./screenshots/ubuntu_installed-vm.png)
 
 ---
 
