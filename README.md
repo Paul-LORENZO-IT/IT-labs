@@ -22,7 +22,6 @@ This portfolio outlines my technical journey through four major hands-on labs, c
 * **Scenario:** Secure a production Ubuntu Server against brute-force attacks and unauthorized access.
 * **Key Achievements:**
   * Created a dedicated administration user and fully disabled `root` remote login.
-  * Enforced asymmetric cryptography via **Ed25519 SSH keys** and blocked password authentication.
   * Secured the network perimeter using **UFW** (restricted ports, default deny).
   * Implemented proactive defense with **Fail2ban** to auto-ban malicious IPs.
 * **[🔗 View Lab Documentation & Screenshots](./01-linux-hardening-and-acl)**
