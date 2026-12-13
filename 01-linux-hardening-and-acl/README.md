@@ -258,7 +258,7 @@ Expected results:
 
 **Screenshot – Unattended Upgrades Logs**
 
-![Unattended Upgrades](./screenshots/04_unattended_upgrades_log.png)
+![Unattended Upgrades](./screenshots/05_unattended_upgrades_log.png)
 
 ---
 
@@ -317,7 +317,7 @@ Each user belongs to their corresponding departmental group.
 
 **Screenshot – Corporate User & Group Matrix**
 
-![User Group ID Matrix](./screenshots/05_user_group_id_matrix.png)
+![User Group ID Matrix](./screenshots/06_user_group_id_matrix.png)
 
 ---
 
