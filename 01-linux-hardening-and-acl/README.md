@@ -389,7 +389,7 @@ Expected results:
 
 **Screenshot – POSIX Advanced Permissions**
 
-![GETFACL Directory Output](./screenshots/06_getfacl_directory_output.png)
+![GETFACL Directory Output](./screenshots/07_getfacl_directory_output.png)
 
 ---
 
@@ -444,7 +444,7 @@ Security outcome:
 
 **Screenshot – Sudo Privilege Enforcement**
 
-![Sudo Privilege Test](./screenshots/07_sudo_privilege_test.png)
+![Sudo Privilege Test](./screenshots/08_sudo_privilege_test.png)
 
 ---
 
@@ -516,7 +516,7 @@ Expected results:
 
 **Screenshot – Auditd Security Telemetry**
 
-![Auditd Log Generation](./screenshots/08_auditd_log_generation.png)
+![Auditd Log Generation](./screenshots/09_auditd_log_generation.png)
 
 ---
 
@@ -534,7 +534,6 @@ The following matrix summarizes the expected outcomes of the security tests.
 | Sudo Restrictions | Unauthorized sudo test | DENIED |
 | Auditd | `auditctl -l` | RULES LOADED |
 
-*Note: These are expected outcomes. Actual test results and screenshots should be added after successful validation.*
 
 ## 6. Repository Structure
 
